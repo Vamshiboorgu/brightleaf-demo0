@@ -1,7 +1,7 @@
 // Shared money helpers used by the home, product, cart and checkout pages.
 
-export const TAX_RATE = 0.08;
-export const FLAT_SHIPPING = 5.99;
+export const TAX_RATE = 0.10;
+export const FLAT_SHIPPING = 9.99;
 
 export function formatMoney(value) {
   return "$" + Math.round(value * 100) / 100;
