@@ -1,7 +1,7 @@
 import { renderChrome, url, escapeHtml } from "../lib/ui.js";
 import { loadProducts } from "../lib/catalog.js";
 import { formatMoney, subtotal, discountAmount, tax, shippingCost, orderTotal } from "../lib/price.js";
-import { getCart, setCart, getCodes, setCodes, getSession, saveOrder } from "../lib/store.js";
+import { getCart, setCart, getCodes, setCodes, getDiscounts, getSession, saveOrder, getHidden } from "../lib/store.js";
 import { isEmail, isPhone, isZip, required } from "../lib/validate.js";
 
 await renderChrome("cart/");
@@ -13,8 +13,9 @@ const STATES = [
   { code: "WA", name: "Washington" },
 ];
 
-const products = await loadProducts();
-const items = getCart().map((line) => ({ ...line, ...products.find((product) => product.id === line.id) }));
+const hidden = new Set(getHidden());
+const products = (await loadProducts()).filter((product) => !hidden.has(product.id));
+const items = getCart().map((line) => ({ ...line, ...products.find((product) => product.id === line.id) })).filter((line) => line.name);
 const container = document.getElementById("checkout");
 
 if (!items.length) {
@@ -22,7 +23,7 @@ if (!items.length) {
 } else {
   const codes = getCodes();
   const sub = subtotal(items);
-  const discount = discountAmount(sub, codes);
+  const discount = discountAmount(sub, codes, getDiscounts());
   const shipping = shippingCost();
   const total = orderTotal(sub, discount, shipping);
   const session = getSession();
@@ -50,7 +51,7 @@ if (!items.length) {
         ${items.map((item) => `<div class="summary-line"><span>${item.qty} × ${escapeHtml(item.name)}</span><span>${formatMoney(item.price * item.qty)}</span></div>`).join("")}
         <div class="summary-line"><span>Subtotal</span><span>${formatMoney(sub)}</span></div>
         ${codes.length ? `<div class="summary-line"><span>Discount</span><span>−${formatMoney(discount)}</span></div>` : ""}
-        <div class="summary-line"><span>Tax (8%)</span><span>${formatMoney(tax(sub))}</span></div>
+        <div class="summary-line"><span>Tax (8%)</span><span>${formatMoney(tax(sub - discount))}</span></div>
         <div class="summary-line"><span>Shipping</span><span>${formatMoney(shipping)}</span></div>
         <div class="summary-line total"><span>Total</span><span>${formatMoney(total)}</span></div>
       </aside>
@@ -59,12 +60,13 @@ if (!items.length) {
   document.getElementById("checkout-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const value = (id) => document.getElementById(id).value;
-    const state = STATES.find((item) => item.code === value("state")).code;
+    const state = STATES.find((item) => item.code === value("state"));
     const errors = [];
     if (!required(value("name"))) errors.push("Enter your full name.");
     if (!isEmail(value("email"))) errors.push("Enter a valid email address.");
     if (!isPhone(value("phone"))) errors.push("Enter a valid phone number.");
     if (!required(value("address")) || !required(value("city"))) errors.push("Enter your street address and city.");
+    if (!state) errors.push("Select a state.");
     if (!isZip(value("zip"))) errors.push("Enter a valid 5-digit ZIP code.");
     document.getElementById("form-errors").innerHTML = errors.length ? `<div class="notice err">${errors.map(escapeHtml).join("<br>")}</div>` : "";
     if (errors.length) return;
@@ -72,11 +74,19 @@ if (!items.length) {
     const order = {
       id: `BL-${Date.now().toString().slice(-6)}`,
       date: new Date().toISOString().slice(0, 10),
+      buyer: value("email").trim().toLowerCase(),
       items: items.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
+      subtotal: sub,
+      discount,
+      tax: tax(sub - discount),
+      shipping,
       total,
-      shipTo: `${value("city")}, ${state} ${value("zip")}`,
+      status: "new",
+      shipTo: `${value("city")}, ${state.code} ${value("zip")}`,
     };
     saveOrder(order);
+    sessionStorage.setItem("brightleaf:last-order", order.id);
+
     const button = document.getElementById("place-order");
     button.textContent = "Processing payment…";
     await new Promise((resolve) => setTimeout(resolve, 1500));

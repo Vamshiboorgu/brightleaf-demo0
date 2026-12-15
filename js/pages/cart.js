@@ -1,7 +1,7 @@
 import { renderChrome, url, toast, escapeHtml } from "../lib/ui.js";
 import { loadProducts } from "../lib/catalog.js";
 import { formatMoney, lineTotal, subtotal, discountAmount, tax, shippingCost } from "../lib/price.js";
-import { getCart, setCart, getCodes, setCodes } from "../lib/store.js";
+import { getCart, setCart, getCodes, setCodes, getDiscounts } from "../lib/store.js";
 
 await renderChrome("cart/");
 
@@ -20,7 +20,7 @@ function render() {
   }
   const codes = getCodes();
   const sub = subtotal(items);
-  const discount = discountAmount(sub, codes);
+  const discount = discountAmount(sub, codes, getDiscounts());
   const taxed = tax(sub - discount);
   const shipping = shippingCost();
   container.innerHTML = `
@@ -57,23 +57,33 @@ function render() {
     </div>`;
 
   container.querySelectorAll("[data-remove]").forEach((button) => button.addEventListener("click", () => {
-    const index = Number(button.dataset.remove);
     const cart = getCart();
-    cart.splice(Math.max(index - 1, 0), 1);
+    cart.splice(Number(button.dataset.remove), 1);
     setCart(cart);
     render();
   }));
+
   container.querySelectorAll("input.qty").forEach((input) => input.addEventListener("change", () => {
     const cart = getCart();
-    cart[Number(input.dataset.index)].qty = Math.max(Number(input.value), 0);
+    const index = Number(input.dataset.index);
+    const qty = Math.floor(Number(input.value));
+    if (!Number.isFinite(qty) || qty < 1) cart.splice(index, 1);
+    else cart[index].qty = qty;
     setCart(cart);
     render();
   }));
+
   document.getElementById("discount-form").addEventListener("submit", (event) => {
     event.preventDefault();
     const code = document.getElementById("discount-code").value.trim().toUpperCase();
-    if (code !== "SAVE10") {
-      document.getElementById("discount-message").textContent = "That code is not valid.";
+    const message = document.getElementById("discount-message");
+    const entry = getDiscounts().find((item) => item.code === code && item.active);
+    if (!entry) {
+      message.textContent = "That code is not valid.";
+      return;
+    }
+    if (getCodes().includes(code)) {
+      message.textContent = "That code is already applied.";
       return;
     }
     setCodes([...getCodes(), code]);

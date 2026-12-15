@@ -2,10 +2,12 @@ import { renderChrome, url, toast, escapeHtml } from "../lib/ui.js";
 import { loadProducts } from "../lib/catalog.js";
 import { formatMoney } from "../lib/price.js";
 import { isEmail } from "../lib/validate.js";
+import { getHidden } from "../lib/store.js";
 
 await renderChrome("");
 
-const products = await loadProducts();
+const hidden = new Set(getHidden());
+const products = (await loadProducts()).filter((product) => !hidden.has(product.id));
 document.getElementById("featured").innerHTML = products.slice(0, 4).map((product) => `
   <article class="card product-card">
     <a href="${url(`product/?id=${product.id}`)}">
