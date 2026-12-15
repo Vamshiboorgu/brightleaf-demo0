@@ -1,4 +1,4 @@
-[
+﻿[
   {
     "id": 1,
     "name": "Linen Throw Pillow",
@@ -6,7 +6,7 @@
     "price": 24.0,
     "inStock": true,
     "description": "Stonewashed linen cover with a feather insert. 50 \u00d7 50 cm.",
-    "image": "assets/img/p1.svg"
+    "image": "assets/img/p1.jpg"
   },
   {
     "id": 2,
@@ -15,7 +15,7 @@
     "price": 54.99,
     "inStock": true,
     "description": "Hand-glazed ceramic base with a natural linen shade.",
-    "image": "assets/img/p2.svg"
+    "image": "assets/img/p2.jpg"
   },
   {
     "id": 3,
@@ -24,7 +24,7 @@
     "price": 32.5,
     "inStock": true,
     "description": "Solid white oak, oiled finish. Perfect for cheese and bread.",
-    "image": "assets/img/p3.svg"
+    "image": "assets/img/p3.jpg"
   },
   {
     "id": 4,
@@ -33,7 +33,7 @@
     "price": 189.0,
     "inStock": true,
     "description": "Hand-woven New Zealand wool, 160 \u00d7 230 cm.",
-    "image": "assets/img/p4.svg"
+    "image": "assets/img/p4.jpg"
   },
   {
     "id": 5,
@@ -42,7 +42,7 @@
     "price": 18.75,
     "inStock": true,
     "description": "Mouth-blown borosilicate glass carafe, 1 litre.",
-    "image": "assets/img/carafe.png"
+    "image": "assets/img/p5.jpg"
   },
   {
     "id": 6,
@@ -51,7 +51,7 @@
     "price": 12.0,
     "inStock": true,
     "description": "Three soy candles: cedar, fig and sea salt.",
-    "image": "assets/img/p6.svg"
+    "image": "assets/img/p6.jpg"
   },
   {
     "id": 7,
@@ -60,7 +60,7 @@
     "price": 64.0,
     "inStock": false,
     "description": "Silent sweep movement in a solid walnut frame.",
-    "image": "assets/img/p7.svg"
+    "image": "assets/img/p7.jpg"
   },
   {
     "id": 8,
@@ -69,6 +69,6 @@
     "price": 100.0,
     "inStock": true,
     "description": "Set of four long-staple cotton towels.",
-    "image": "assets/img/p8.svg"
+    "image": "assets/img/p8.jpg"
   }
 ]

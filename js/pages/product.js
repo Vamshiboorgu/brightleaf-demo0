@@ -1,15 +1,16 @@
 import { renderChrome, url, toast, escapeHtml } from "../lib/ui.js";
 import { findProduct } from "../lib/catalog.js";
 import { formatMoney, lineTotal } from "../lib/price.js";
-import { addToCart } from "../lib/store.js";
+import { addToCart, getHidden } from "../lib/store.js";
 
 await renderChrome("products/");
 
 const id = Number(new URLSearchParams(location.search).get("id"));
 const product = await findProduct(id);
 const container = document.getElementById("product");
+const hidden = getHidden().includes(id);
 
-if (!product) {
+if (!product || hidden) {
   container.innerHTML = `<div class="panel"><h1>Product not found</h1><p class="lead">This product does not exist or was removed.</p><a class="btn" href="${url("products/")}">Back to the shop</a></div>`;
 } else {
   document.title = `${product.name} · Brightleaf Home`;
@@ -27,7 +28,7 @@ if (!product) {
           <input id="qty" type="number" min="1" value="1">
         </div>
         <p>Total: <strong id="line-total">${formatMoney(lineTotal(product.price, 1))}</strong></p>
-        <button class="btn" id="add-to-cart" type="button">Add to cart</button>
+        <button class="btn" id="add-to-cart" type="button" ${product.inStock ? "" : "disabled"}>Add to cart</button>
       </div>
     </div>`;
 

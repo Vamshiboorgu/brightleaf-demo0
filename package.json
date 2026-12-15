@@ -5,6 +5,10 @@
   "type": "module",
   "description": "Brightleaf Home: a small static demo store used as a target for automated QA demos.",
   "scripts": {
-    "start": "python -m http.server 8080"
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "demo:break": "git apply demo/checkout-regression.patch",
+    "demo:fix": "git apply --reverse demo/checkout-regression.patch"
   }
 }
