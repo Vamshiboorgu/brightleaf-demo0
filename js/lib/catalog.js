@@ -5,7 +5,7 @@ let cache;
 
 export async function loadProducts() {
   if (!cache) {
-    const response = await fetch(url("data/products.json"));
+    const response = await fetch(url("data/products.json"), { cache: "no-store" });
     cache = await response.json();
   }
   return cache;

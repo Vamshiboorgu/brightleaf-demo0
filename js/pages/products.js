@@ -1,10 +1,12 @@
 import { renderChrome, url, escapeHtml } from "../lib/ui.js";
 import { loadProducts, searchProducts, filterByCategory, filterByPrice, sortProducts } from "../lib/catalog.js";
 import { formatMoney } from "../lib/price.js";
+import { getHidden } from "../lib/store.js";
 
 await renderChrome("products/");
 
-const products = await loadProducts();
+const hidden = new Set(getHidden());
+const products = (await loadProducts()).filter((product) => !hidden.has(product.id));
 const controls = ["search", "category", "price-band", "sort"].map((id) => document.getElementById(id));
 
 function render() {
